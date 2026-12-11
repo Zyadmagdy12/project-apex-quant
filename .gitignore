@@ -1,0 +1,34 @@
+# Secrets and credentials
+.env
+.env.*
+*.pem
+*.key
+
+# Held-out vault: everything inside is ignored except its policy README
+vault_heldout/*
+!vault_heldout/README_VAULT_POLICY.md
+
+# Python / tooling caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Notebooks and their checkpoints (analysis lives in scripts/ and src/)
+*.ipynb
+.ipynb_checkpoints/
+
+# Raw downloads and caches
+data/raw/
+data/cache/
+data/warmup/*
+!data/warmup/.gitkeep
+.cache/
+cache/
+*.sqlite
+http_cache*
+outputs/phase4b/

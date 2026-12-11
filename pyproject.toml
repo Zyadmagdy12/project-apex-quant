@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apex-quant"
+version = "0.1.0"
+description = "Project Apex Quant Edition: protocol-locked volatility forecasting study (Phase 1 scaffolding)"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pandas",
+    "pandas_market_calendars",
+    "pyarrow",
+    "scikit-learn",
+    "matplotlib",
+    "requests",
+    "yfinance",
+    "pytest",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"

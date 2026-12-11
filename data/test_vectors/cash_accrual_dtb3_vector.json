@@ -1,0 +1,216 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "2",
+  "step": "1",
+  "author_role": "Claude Opus 5.5 (independent first-principles derivation)",
+  "status": "SIGNED_READ_ONLY_DO_NOT_EDIT_EXPECTED_VALUES",
+  "data_provenance": "SYNTHETIC_HAND_CONSTRUCTED_NOT_MARKET_DATA_NO_VAULT_ACCESS",
+  "protocol_lock_sha256": "51f322b7de07932073ddfd5c555f0fe30ed0f4fb13461b6266f74c5cbb7338ce",
+  "project_spec_sha256": "8693faecdf54231bdaec748d9c9639306689ecf910b4d68f4dca438d17590107",
+  "vector_id": "cash_accrual_dtb3_vector",
+  "description": "ALFRED DTB3 bank-discount to 1-calendar-day rate and actual calendar-day session accrual.",
+  "conventions": {
+    "formulas": {
+      "d": "d_pct / 100.0",
+      "P": "100.0 * (1.0 - d * 91.0 / 360.0)",
+      "r_cash_1cal": "(100.0 / P) ** (1.0 / 91.0) - 1.0",
+      "session_growth": "(1.0 + r_cash_1cal) ** delta_calendar_days - 1.0"
+    },
+    "pit_rule": "observation_date <= NYSE(t-2) AND vintage_date <= NYSE(t-2), carry forward over missing releases",
+    "no_double_lag": "Phase 1 gate review: aligned DTB3 from join_alfred_pit already applies NYSE(t-2) on observation_date and vintage_date. Consume value as-is.",
+    "expected_value_basis": "Expected r_cash_1cal and session_growth are 60-digit Decimal results rounded to float64. The literal float64 formula differs by cancellation error (~1e-17 abs).",
+    "dates_verified_with": "apex_quant.calendar_utils.xnys_sessions (XNYS)"
+  },
+  "cases": [
+    {
+      "case_id": "standard_1_calendar_day",
+      "note": "",
+      "inputs": {
+        "d_pct": 5.25,
+        "prev_session": "2017-11-28",
+        "session": "2017-11-29",
+        "delta_calendar_days": 1
+      },
+      "expected": {
+        "P": 98.67291666666667,
+        "r_cash_1cal": 0.0001468204225988937,
+        "session_growth": 0.0001468204225988937,
+        "r_cash_1cal_float64_literal_formula": 0.00014682042259894779,
+        "session_growth_float64_literal_formula": 0.00014682042259894779,
+        "r_cash_1cal_60digit": "0.00014682042259889371234620553398790830931873879481261549190",
+        "session_growth_60digit": "0.00014682042259889371234620553398790830931873879481261549190"
+      }
+    },
+    {
+      "case_id": "friday_to_monday_weekend",
+      "note": "",
+      "inputs": {
+        "d_pct": 5.25,
+        "prev_session": "2017-11-24",
+        "session": "2017-11-27",
+        "delta_calendar_days": 3
+      },
+      "expected": {
+        "P": 98.67291666666667,
+        "r_cash_1cal": 0.0001468204225988937,
+        "session_growth": 0.00044052593967105325,
+        "r_cash_1cal_float64_literal_formula": 0.00014682042259894779,
+        "session_growth_float64_literal_formula": 0.0004405259396711436,
+        "r_cash_1cal_60digit": "0.00014682042259889371234620553398790830931873879481261549190",
+        "session_growth_60digit": "0.00044052593967105324167159220878038678168207458897472669545"
+      }
+    },
+    {
+      "case_id": "thanksgiving_wed_to_fri_actual_gap",
+      "note": "Thanksgiving gap on XNYS is 2 calendar days (Friday after Thanksgiving is a session), not 4.",
+      "inputs": {
+        "d_pct": 5.25,
+        "prev_session": "2017-11-22",
+        "session": "2017-11-24",
+        "delta_calendar_days": 2
+      },
+      "expected": {
+        "P": 98.67291666666667,
+        "r_cash_1cal": 0.0001468204225988937,
+        "session_growth": 0.0002936624014342795,
+        "r_cash_1cal_float64_literal_formula": 0.00014682042259894779,
+        "session_growth_float64_literal_formula": 0.0002936624014344691,
+        "r_cash_1cal_60digit": "0.00014682042259889371234620553398790830931873879481261549190",
+        "session_growth_60digit": "0.00029366240143427954243192937466770211829807033656268624311"
+      }
+    },
+    {
+      "case_id": "labor_day_fri_to_tue_4_calendar_days",
+      "note": "4-calendar-day gap (Monday holiday).",
+      "inputs": {
+        "d_pct": 5.25,
+        "prev_session": "2017-09-01",
+        "session": "2017-09-05",
+        "delta_calendar_days": 4
+      },
+      "expected": {
+        "P": 98.67291666666667,
+        "r_cash_1cal": 0.0001468204225988937,
+        "session_growth": 0.0005874110404745752,
+        "r_cash_1cal_float64_literal_formula": 0.00014682042259894779,
+        "session_growth_float64_literal_formula": 0.0005874110404748834,
+        "r_cash_1cal_60digit": "0.00014682042259889371234620553398790830931873879481261549190",
+        "session_growth_60digit": "0.00058741104047457523281131883157483381450476570300373090307"
+      }
+    },
+    {
+      "case_id": "good_friday_thu_to_mon_4_calendar_days",
+      "note": "4-calendar-day gap (Good Friday).",
+      "inputs": {
+        "d_pct": 5.25,
+        "prev_session": "2017-04-13",
+        "session": "2017-04-17",
+        "delta_calendar_days": 4
+      },
+      "expected": {
+        "P": 98.67291666666667,
+        "r_cash_1cal": 0.0001468204225988937,
+        "session_growth": 0.0005874110404745752,
+        "r_cash_1cal_float64_literal_formula": 0.00014682042259894779,
+        "session_growth_float64_literal_formula": 0.0005874110404748834,
+        "r_cash_1cal_60digit": "0.00014682042259889371234620553398790830931873879481261549190",
+        "session_growth_60digit": "0.00058741104047457523281131883157483381450476570300373090307"
+      }
+    },
+    {
+      "case_id": "zero_yield_boundary",
+      "note": "d=0 => P=100 => r=0 => growth=0 exactly.",
+      "inputs": {
+        "d_pct": 0.0,
+        "prev_session": "2017-11-24",
+        "session": "2017-11-27",
+        "delta_calendar_days": 3
+      },
+      "expected": {
+        "P": 100.0,
+        "r_cash_1cal": 0.0,
+        "session_growth": 0.0,
+        "r_cash_1cal_float64_literal_formula": 0.0,
+        "session_growth_float64_literal_formula": 0.0,
+        "r_cash_1cal_60digit": "0E-59",
+        "session_growth_60digit": "0E-59"
+      }
+    },
+    {
+      "case_id": "multi_session_5_day_hold_compound",
+      "note": "Accrual over (s-1, s] uses the PIT-joined DTB3 value on ledger row s exactly as produced by join_alfred_pit. Do NOT shift or lag again.",
+      "inputs": {
+        "sessions": [
+          "2018-01-03",
+          "2018-01-04",
+          "2018-01-05",
+          "2018-01-08",
+          "2018-01-09",
+          "2018-01-10"
+        ],
+        "d_pct_pit_joined_by_session": {
+          "2018-01-03": 5.3,
+          "2018-01-04": 5.25,
+          "2018-01-05": 5.2,
+          "2018-01-08": 5.2,
+          "2018-01-09": 5.15,
+          "2018-01-10": 5.1
+        },
+        "starting_cash": 100000.0
+      },
+      "expected": {
+        "steps": [
+          {
+            "session": "2018-01-04",
+            "prev_session": "2018-01-03",
+            "delta_calendar_days": 1,
+            "d_pct_pit_joined_on_session": 5.25,
+            "session_growth": 0.0001468204225988937
+          },
+          {
+            "session": "2018-01-05",
+            "prev_session": "2018-01-04",
+            "delta_calendar_days": 1,
+            "d_pct_pit_joined_on_session": 5.2,
+            "session_growth": 0.00014541273858630286
+          },
+          {
+            "session": "2018-01-08",
+            "prev_session": "2018-01-05",
+            "delta_calendar_days": 3,
+            "d_pct_pit_joined_on_session": 5.2,
+            "session_growth": 0.00043630165342727073
+          },
+          {
+            "session": "2018-01-09",
+            "prev_session": "2018-01-08",
+            "delta_calendar_days": 1,
+            "d_pct_pit_joined_on_session": 5.15,
+            "session_growth": 0.00014400523682844054
+          },
+          {
+            "session": "2018-01-10",
+            "prev_session": "2018-01-09",
+            "delta_calendar_days": 1,
+            "d_pct_pit_joined_on_session": 5.1,
+            "session_growth": 0.00014259791727837574
+          }
+        ],
+        "compound_growth_5_sessions": 0.001015516222255217,
+        "ending_cash": 100101.55162222552,
+        "compound_growth_60digit": "0.00101551622225521697390635345074673360922376844581160668515"
+      },
+      "mutation_guard_double_lag_must_not_match": {
+        "compound_growth_using_prior_row_d_pct": 0.0010211515080437192
+      }
+    }
+  ],
+  "tolerances": {
+    "P_rel": 1e-15,
+    "r_cash_1cal_rel": 1e-11,
+    "session_growth_rel": 1e-11,
+    "compound_rel": 1e-12,
+    "note": "1 bp of DTB3 (5.25 -> 5.26) changes r_cash_1cal by ~0.19% relative, far above tolerance. Literal float64 formula is within ~4e-13 relative of the 60-digit value."
+  },
+  "vector_sha256": "e2e753df918ad89d1662927379a15df699cf532ce0517feb8549963ff40d7d3a"
+}

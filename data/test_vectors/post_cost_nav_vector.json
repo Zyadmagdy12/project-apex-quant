@@ -1,0 +1,437 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "2",
+  "step": "1",
+  "author_role": "Claude Opus 5.5 (independent first-principles derivation)",
+  "status": "SIGNED_READ_ONLY_DO_NOT_EDIT_EXPECTED_VALUES",
+  "data_provenance": "SYNTHETIC_HAND_CONSTRUCTED_NOT_MARKET_DATA_NO_VAULT_ACCESS",
+  "protocol_lock_sha256": "51f322b7de07932073ddfd5c555f0fe30ed0f4fb13461b6266f74c5cbb7338ce",
+  "project_spec_sha256": "8693faecdf54231bdaec748d9c9639306689ecf910b4d68f4dca438d17590107",
+  "vector_id": "post_cost_nav_vector",
+  "description": "Post-cost NAV fixed-point rebalance (primary) and prior-close fixed-share sensitivity with funding-breach logging.",
+  "conventions": {
+    "equation": "N_post = N_pre - c * sum_i |w_i * N_post - x_{0,i}|",
+    "weights": "w_SPY = 0.60 a_t, w_TLT = 0.40 a_t",
+    "N_pre": "x0_spy + x0_tlt + cash0 marked at t+1 close",
+    "exact_solution": "Piecewise-linear: N = (N_pre + c*sum s_i x_i) / (1 + c*sum s_i w_i) for the unique sign pattern s_i = sign(w_i N - x_i) consistent at the root. LHS N + c*sum|.| is strictly increasing, so the root is unique.",
+    "cost_debit_rule": "once_per_dollar_etf_bought_or_sold_no_cash_double_charge",
+    "cash_leg": "post_cash = cash0 - sum_i trade_i - c*sum_i |trade_i| == (1 - a_t) N_post",
+    "first_day_net_return": "(sum_i post_i (1 + r_i,day1) + post_cash (1 + g_cash,day1)) / N_pre - 1; cost embedded, no zero-time return.",
+    "accuracy": "N_post given as the correctly rounded float64 of the exact rational root (rel error <= 1.1e-16). Absolute 1e-14 is below float64 spacing at 1e5 (ulp ~1.46e-11), so test N_post relatively.",
+    "invariant": "Shares_Value + Cash - N_post == 0 exactly in rational arithmetic; in float64 assert |diff| <= 1e-12 * N_pre.",
+    "day1_inputs": {
+      "r_spy_day1": 0.0095,
+      "r_tlt_day1": -0.0088,
+      "cash_growth_day1": 0.0001468204225988937,
+      "cash_growth_day1_source": "cash_accrual_dtb3_vector case standard_1_calendar_day (d_pct=5.25, delta=1)"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "case1_all_cash_to_full_risky_5bps",
+      "execution": "idealized_target_weight_moc_post_cost_nav",
+      "note": "Buy both legs; N_post = 100000/1.0005.",
+      "inputs": {
+        "x0_spy": 0.0,
+        "x0_tlt": 0.0,
+        "cash0": 100000.0,
+        "N_pre": 100000.0,
+        "a_t": 1.0,
+        "w_spy": 0.6,
+        "w_tlt": 0.4,
+        "c": 0.0005,
+        "c_bps": 5.0
+      },
+      "expected": {
+        "N_post": 99950.02498750624,
+        "N_post_exact_rational": "200000000/2001",
+        "post_spy_dollars": 59970.01499250375,
+        "post_tlt_dollars": 39980.009995002496,
+        "post_cash": 0.0,
+        "spy_trade_dollars": 59970.01499250375,
+        "tlt_trade_dollars": 39980.009995002496,
+        "trade_signs": {
+          "SPY": "BUY",
+          "TLT": "BUY"
+        },
+        "naive_trade_sign_at_N_pre": {
+          "SPY": "BUY",
+          "TLT": "BUY"
+        },
+        "total_turnover_dollars": 99950.02498750624,
+        "total_cost_dollars": 49.97501249375313,
+        "shares_value_plus_cash_minus_N_post_exact": 0.0,
+        "first_day_nav": 100167.91604197901,
+        "first_day_net_return_with_embedded_cost": 0.0016791604197901049,
+        "funding_breach": false,
+        "funding_deficit_dollars": 0.0
+      }
+    },
+    {
+      "case_id": "case2_full_risky_to_all_cash_5bps",
+      "execution": "idealized_target_weight_moc_post_cost_nav",
+      "note": "Sell both legs; N_post = 100000 - 0.0005*100000 = 99950 exactly.",
+      "inputs": {
+        "x0_spy": 60000.0,
+        "x0_tlt": 40000.0,
+        "cash0": 0.0,
+        "N_pre": 100000.0,
+        "a_t": 0.0,
+        "w_spy": 0.0,
+        "w_tlt": 0.0,
+        "c": 0.0005,
+        "c_bps": 5.0
+      },
+      "expected": {
+        "N_post": 99950.0,
+        "N_post_exact_rational": "99950/1",
+        "post_spy_dollars": 0.0,
+        "post_tlt_dollars": 0.0,
+        "post_cash": 99950.0,
+        "spy_trade_dollars": -60000.0,
+        "tlt_trade_dollars": -40000.0,
+        "trade_signs": {
+          "SPY": "SELL",
+          "TLT": "SELL"
+        },
+        "naive_trade_sign_at_N_pre": {
+          "SPY": "SELL",
+          "TLT": "SELL"
+        },
+        "total_turnover_dollars": 100000.0,
+        "total_cost_dollars": 50.0,
+        "shares_value_plus_cash_minus_N_post_exact": 0.0,
+        "first_day_nav": 99964.67470123876,
+        "first_day_net_return_with_embedded_cost": -0.00035325298761240573,
+        "funding_breach": false,
+        "funding_deficit_dollars": 0.0
+      }
+    },
+    {
+      "case_id": "case3a_drifted_to_a075_5bps",
+      "execution": "idealized_target_weight_moc_post_cost_nav",
+      "note": "As specified (a=0.75). NOTE: both legs SELL here (targets 45%/30% < 63.5%/36.5%); no sign flip.",
+      "inputs": {
+        "x0_spy": 63500.0,
+        "x0_tlt": 36500.0,
+        "cash0": 0.0,
+        "N_pre": 100000.0,
+        "a_t": 0.75,
+        "w_spy": 0.45,
+        "w_tlt": 0.3,
+        "c": 0.0005,
+        "c_bps": 5.0
+      },
+      "expected": {
+        "N_post": 99987.49531074153,
+        "N_post_exact_rational": "799600000/7997",
+        "post_spy_dollars": 44994.372889833685,
+        "post_tlt_dollars": 29996.24859322246,
+        "post_cash": 24996.873827685384,
+        "spy_trade_dollars": -18505.62711016631,
+        "tlt_trade_dollars": -6503.751406777542,
+        "trade_signs": {
+          "SPY": "SELL",
+          "TLT": "SELL"
+        },
+        "naive_trade_sign_at_N_pre": {
+          "SPY": "SELL",
+          "TLT": "SELL"
+        },
+        "total_turnover_dollars": 25009.378516943852,
+        "total_cost_dollars": 12.504689258471927,
+        "shares_value_plus_cash_minus_N_post_exact": 0.0,
+        "first_day_nav": 100154.64491715362,
+        "first_day_net_return_with_embedded_cost": 0.0015464491715362245,
+        "funding_breach": false,
+        "funding_deficit_dollars": 0.0
+      }
+    },
+    {
+      "case_id": "case3b_drifted_to_a075_20bps",
+      "execution": "idealized_target_weight_moc_post_cost_nav",
+      "note": "As specified (a=0.75, 20 bps). Both legs SELL.",
+      "inputs": {
+        "x0_spy": 63500.0,
+        "x0_tlt": 36500.0,
+        "cash0": 0.0,
+        "N_pre": 100000.0,
+        "a_t": 0.75,
+        "w_spy": 0.45,
+        "w_tlt": 0.3,
+        "c": 0.002,
+        "c_bps": 20.0
+      },
+      "expected": {
+        "N_post": 99949.924887331,
+        "N_post_exact_rational": "199600000/1997",
+        "post_spy_dollars": 44977.46619929895,
+        "post_tlt_dollars": 29984.9774661993,
+        "post_cash": 24987.48122183275,
+        "spy_trade_dollars": -18522.53380070105,
+        "tlt_trade_dollars": -6515.022533800701,
+        "trade_signs": {
+          "SPY": "SELL",
+          "TLT": "SELL"
+        },
+        "naive_trade_sign_at_N_pre": {
+          "SPY": "SELL",
+          "TLT": "SELL"
+        },
+        "total_turnover_dollars": 25037.55633450175,
+        "total_cost_dollars": 50.0751126690035,
+        "shares_value_plus_cash_minus_N_post_exact": 0.0,
+        "first_day_nav": 100117.01168707445,
+        "first_day_net_return_with_embedded_cost": 0.0011701168707445408,
+        "funding_breach": false,
+        "funding_deficit_dollars": 0.0
+      }
+    },
+    {
+      "case_id": "case3c_drifted_to_a1_5bps_sign_flip",
+      "execution": "idealized_target_weight_moc_post_cost_nav",
+      "note": "Added: genuine opposite-sign trades: SELL SPY, BUY TLT.",
+      "inputs": {
+        "x0_spy": 63500.0,
+        "x0_tlt": 36500.0,
+        "cash0": 0.0,
+        "N_pre": 100000.0,
+        "a_t": 1.0,
+        "w_spy": 0.6,
+        "w_tlt": 0.4,
+        "c": 0.0005,
+        "c_bps": 5.0
+      },
+      "expected": {
+        "N_post": 99996.499649965,
+        "N_post_exact_rational": "999865000/9999",
+        "post_spy_dollars": 59997.899789979,
+        "post_tlt_dollars": 39998.599859985996,
+        "post_cash": 0.0,
+        "spy_trade_dollars": -3502.100210021002,
+        "tlt_trade_dollars": 3498.5998599859986,
+        "trade_signs": {
+          "SPY": "SELL",
+          "TLT": "BUY"
+        },
+        "naive_trade_sign_at_N_pre": {
+          "SPY": "SELL",
+          "TLT": "BUY"
+        },
+        "total_turnover_dollars": 7000.700070007,
+        "total_cost_dollars": 3.5003500350035,
+        "shares_value_plus_cash_minus_N_post_exact": 0.0,
+        "first_day_nav": 100214.49201920192,
+        "first_day_net_return_with_embedded_cost": 0.002144920192019202,
+        "funding_breach": false,
+        "funding_deficit_dollars": 0.0
+      }
+    },
+    {
+      "case_id": "case3d_drifted_to_a1_20bps_sign_flip",
+      "execution": "idealized_target_weight_moc_post_cost_nav",
+      "note": "Added: opposite-sign trades at 20 bps.",
+      "inputs": {
+        "x0_spy": 63500.0,
+        "x0_tlt": 36500.0,
+        "cash0": 0.0,
+        "N_pre": 100000.0,
+        "a_t": 1.0,
+        "w_spy": 0.6,
+        "w_tlt": 0.4,
+        "c": 0.002,
+        "c_bps": 20.0
+      },
+      "expected": {
+        "N_post": 99985.9943977591,
+        "N_post_exact_rational": "35695000/357",
+        "post_spy_dollars": 59991.596638655465,
+        "post_tlt_dollars": 39994.39775910364,
+        "post_cash": 0.0,
+        "spy_trade_dollars": -3508.4033613445376,
+        "tlt_trade_dollars": 3494.3977591036414,
+        "trade_signs": {
+          "SPY": "SELL",
+          "TLT": "BUY"
+        },
+        "naive_trade_sign_at_N_pre": {
+          "SPY": "SELL",
+          "TLT": "BUY"
+        },
+        "total_turnover_dollars": 7002.801120448179,
+        "total_cost_dollars": 14.005602240896359,
+        "shares_value_plus_cash_minus_N_post_exact": 0.0,
+        "first_day_nav": 100203.96386554622,
+        "first_day_net_return_with_embedded_cost": 0.002039638655462185,
+        "funding_breach": false,
+        "funding_deficit_dollars": 0.0
+      }
+    },
+    {
+      "case_id": "case4_zero_cost_sanity",
+      "execution": "idealized_target_weight_moc_post_cost_nav",
+      "note": "c=0: N_post == N_pre and post_i == w_i * N_pre exactly.",
+      "inputs": {
+        "x0_spy": 63500.0,
+        "x0_tlt": 36500.0,
+        "cash0": 0.0,
+        "N_pre": 100000.0,
+        "a_t": 0.75,
+        "w_spy": 0.45,
+        "w_tlt": 0.3,
+        "c": 0.0,
+        "c_bps": 0.0
+      },
+      "expected": {
+        "N_post": 100000.0,
+        "N_post_exact_rational": "100000/1",
+        "post_spy_dollars": 45000.0,
+        "post_tlt_dollars": 30000.0,
+        "post_cash": 25000.0,
+        "spy_trade_dollars": -18500.0,
+        "tlt_trade_dollars": -6500.0,
+        "trade_signs": {
+          "SPY": "SELL",
+          "TLT": "SELL"
+        },
+        "naive_trade_sign_at_N_pre": {
+          "SPY": "SELL",
+          "TLT": "SELL"
+        },
+        "total_turnover_dollars": 25000.0,
+        "total_cost_dollars": 0.0,
+        "shares_value_plus_cash_minus_N_post_exact": 0.0,
+        "first_day_nav": 100167.17051056497,
+        "first_day_net_return_with_embedded_cost": 0.0016717051056497235,
+        "funding_breach": false,
+        "funding_deficit_dollars": 0.0
+      }
+    },
+    {
+      "case_id": "case6_kink_trap_sign_differs_from_naive",
+      "execution": "idealized_target_weight_moc_post_cost_nav",
+      "note": "Added: TLT looks like a BUY at N_pre (0.4*100000 > 39990) but is a SELL at N_post. Catches solvers that fix signs at N_pre.",
+      "inputs": {
+        "x0_spy": 0.0,
+        "x0_tlt": 39990.0,
+        "cash0": 60010.0,
+        "N_pre": 100000.0,
+        "a_t": 1.0,
+        "w_spy": 0.6,
+        "w_tlt": 0.4,
+        "c": 0.002,
+        "c_bps": 20.0
+      },
+      "expected": {
+        "N_post": 99880.06797281088,
+        "N_post_exact_rational": "249800050/2501",
+        "post_spy_dollars": 59928.04078368653,
+        "post_tlt_dollars": 39952.027189124354,
+        "post_cash": 0.0,
+        "spy_trade_dollars": 59928.04078368653,
+        "tlt_trade_dollars": -37.97281087564974,
+        "trade_signs": {
+          "SPY": "BUY",
+          "TLT": "SELL"
+        },
+        "naive_trade_sign_at_N_pre": {
+          "SPY": "BUY",
+          "TLT": "BUY"
+        },
+        "total_turnover_dollars": 59966.01359456217,
+        "total_cost_dollars": 119.93202718912436,
+        "shares_value_plus_cash_minus_N_post_exact": 0.0,
+        "first_day_nav": 100097.80652099161,
+        "first_day_net_return_with_embedded_cost": 0.0009780652099160335,
+        "funding_breach": false,
+        "funding_deficit_dollars": 0.0
+      }
+    },
+    {
+      "case_id": "case5a_prior_close_fixed_share_gap_up_breach",
+      "execution": "prior_close_fixed_share_orders_log_funding_breach",
+      "note": "Shares fixed from session t close using the same post-cost fixed point at t prices; executed unchanged at t+1 close; cash deficit logged, not resized.",
+      "inputs": {
+        "cash_t": 100000.0,
+        "x0_spy": 0.0,
+        "x0_tlt": 0.0,
+        "a_t": 1.0,
+        "c": 0.0005,
+        "c_bps": 5.0,
+        "spy_close_t": 270.0,
+        "tlt_close_t": 125.0,
+        "spy_close_t1": 275.4,
+        "tlt_close_t1": 125.625,
+        "overnight_cash_growth_t_to_t1": 0.0001468204225988937
+      },
+      "expected": {
+        "N_size_at_t_close": 99950.02498750624,
+        "frozen_shares": {
+          "SPY": 222.11116663890277,
+          "TLT": 319.84007996002
+        },
+        "N_pre_t1": 100014.68204225988,
+        "N_post": 99964.00737959122,
+        "post_spy_dollars": 61169.41529235382,
+        "post_tlt_dollars": 40179.910044977514,
+        "post_cash": -1385.3179577401106,
+        "spy_trade_dollars": 61169.41529235382,
+        "tlt_trade_dollars": 40179.910044977514,
+        "total_turnover_dollars": 101349.32533733133,
+        "total_cost_dollars": 50.67466266866567,
+        "shares_value_plus_cash_minus_N_post_exact": 0.0,
+        "funding_breach": true,
+        "funding_deficit_dollars": 1385.3179577401106,
+        "first_day_net_return_with_embedded_cost": null,
+        "first_day_net_return_note": "null by design: protocol does not define a financing rate for negative cash; the breach log is the assertion."
+      }
+    },
+    {
+      "case_id": "case5b_prior_close_fixed_share_gap_down_no_breach",
+      "execution": "prior_close_fixed_share_orders_log_funding_breach",
+      "note": "Shares fixed from session t close using the same post-cost fixed point at t prices; executed unchanged at t+1 close; cash deficit logged, not resized.",
+      "inputs": {
+        "cash_t": 100000.0,
+        "x0_spy": 0.0,
+        "x0_tlt": 0.0,
+        "a_t": 1.0,
+        "c": 0.0005,
+        "c_bps": 5.0,
+        "spy_close_t": 270.0,
+        "tlt_close_t": 125.0,
+        "spy_close_t1": 264.6,
+        "tlt_close_t1": 124.375,
+        "overnight_cash_growth_t_to_t1": 0.0001468204225988937
+      },
+      "expected": {
+        "N_size_at_t_close": 99950.02498750624,
+        "frozen_shares": {
+          "SPY": 222.11116663890277,
+          "TLT": 319.84007996002
+        },
+        "N_pre_t1": 100014.68204225988,
+        "N_post": 99965.40667994105,
+        "post_spy_dollars": 58770.614692653675,
+        "post_tlt_dollars": 39780.109945027485,
+        "post_cash": 1414.6820422598894,
+        "spy_trade_dollars": 58770.614692653675,
+        "tlt_trade_dollars": 39780.109945027485,
+        "total_turnover_dollars": 98550.72463768115,
+        "total_cost_dollars": 49.27536231884058,
+        "shares_value_plus_cash_minus_N_post_exact": 0.0,
+        "funding_breach": false,
+        "funding_deficit_dollars": 0.0,
+        "first_day_nav": 100173.87025622031,
+        "first_day_net_return_with_embedded_cost": 0.0015916484531056372
+      }
+    }
+  ],
+  "tolerances": {
+    "N_post_rel": 1e-14,
+    "dollars_rel": 1e-13,
+    "dollars_abs_floor": 1e-09,
+    "invariant_rel_to_N_pre": 1e-12,
+    "returns_abs": 1e-15
+  },
+  "vector_sha256": "5aea37b27bc91e289bb6295fcb965fedd20f597d7e32cba26d57e7e05e283225"
+}

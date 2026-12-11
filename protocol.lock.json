@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0.0",
+  "project": "Project Apex: Quant Edition",
+  "status": "FROZEN_EX_ANTE_NO_OOS_INSPECTED",
+  "calendar": {
+    "exchange": "XNYS",
+    "download_buffer_start": "2014-09-01",
+    "sample_start": "2015-01-02",
+    "sample_end": "2026-11-30",
+    "warmup_start": "2015-01-02",
+    "warmup_end": "2017-12-29",
+    "expected_warmup_sessions": 755,
+    "exceptional_closures": [
+      "2018-12-05",
+      "2025-01-09"
+    ],
+    "primary_phase_k": 0,
+    "all_phases": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "expected_primary_trades": 447,
+    "expected_primary_daily_returns": 2235,
+    "expected_defensive_trades": 342,
+    "milestones_k0": {
+      "trade_1": {
+        "freeze": "2018-01-02",
+        "entry_moc": "2018-01-03",
+        "exit_maturity": "2018-01-10"
+      },
+      "trade_104": {
+        "freeze": "2020-01-21",
+        "entry_moc": "2020-01-22",
+        "exit_maturity": "2020-01-29"
+      },
+      "trade_105": {
+        "freeze": "2020-01-28",
+        "entry_moc": "2020-01-29",
+        "exit_maturity": "2020-02-05",
+        "mature_scores_at_freeze": 103
+      },
+      "trade_106_first_defensive": {
+        "freeze": "2020-02-04",
+        "entry_moc": "2020-02-05",
+        "exit_maturity": "2020-02-12",
+        "mature_scores_at_freeze": 104
+      },
+      "trade_447_last_complete": {
+        "freeze": "2026-11-16",
+        "entry_moc": "2026-11-17",
+        "exit_maturity": "2026-11-24"
+      }
+    }
+  },
+  "clock_and_label": {
+    "signal_cutoff_et": "17:00",
+    "timezone": "America/New_York",
+    "execution_clock": "MOC_NEXT_SESSION_CLOSE_T_PLUS_1",
+    "hold_sessions": 5,
+    "sleeve_reset_weights": {
+      "SPY": 0.6,
+      "TLT": 0.4
+    },
+    "sleeve_construction": "self_financing_drifting_share_based_no_daily_rebalance",
+    "label_formula": "sum_{j=1..5} (r_{p,t+1+j})^2 where r_{p,s} is close-to-close simple total return ending at session s",
+    "canonical_trade_1_example": {
+      "freeze_date": "2018-01-02",
+      "moc_entry_date": "2018-01-03",
+      "excluded_execution_gap_return": "2018-01-02 -> 2018-01-03",
+      "included_return_end_dates": [
+        "2018-01-04",
+        "2018-01-05",
+        "2018-01-08",
+        "2018-01-09",
+        "2018-01-10"
+      ]
+    }
+  },
+  "loss_and_metrics": {
+    "epsilon_variance": 1e-10,
+    "qlike_eval_formula": "mean(log(max(h, eps)) + y / max(h, eps))",
+    "qlike_y_lt_zero": "HARD_FAIL",
+    "qlike_y_eq_zero_eval": "ALLOWED_RAW_Y",
+    "qlike_y_eq_zero_gamma_train": "CLAMP_TO_EPS_AND_LOG_COUNT",
+    "sizing_rule": "min(1.0, tau / sqrt((252 / 5) * h_t))",
+    "primary_vol_target": 0.08,
+    "sensitivity_vol_target": 0.1,
+    "leverage_cap": 1.0,
+    "tracking_rmse": {
+      "return_basis": "gross_portfolio_daily_returns_including_cash_before_etf_costs",
+      "per_trade_vol_formula": "sqrt((252 / 5) * sum_{d=1..5} r_{i,d}^2)",
+      "error_formula": "VOL_i - tau",
+      "aggregation": "sqrt(mean(e_i^2)) across all 447 paired primary trades"
+    }
+  },
+  "cash_and_macro": {
+    "series": [
+      "DTB3",
+      "T10Y2Y"
+    ],
+    "pit_lag_unit": "NYSE_TRADING_SESSIONS",
+    "pit_lag_sessions": 2,
+    "pit_rule": "observation_date <= NYSE(t-2) AND vintage_date <= NYSE(t-2), carry forward over missing releases",
+    "naive_fred_shift_allowed": false,
+    "dtb3_accrual_formula": {
+      "d": "d_pct / 100.0",
+      "P": "100.0 * (1.0 - d * 91.0 / 360.0)",
+      "r_cash_1cal": "(100.0 / P) ** (1.0 / 91.0) - 1.0",
+      "session_growth": "(1.0 + r_cash_1cal) ** delta_calendar_days - 1.0"
+    }
+  },
+  "accounting_and_costs": {
+    "primary_execution": "idealized_target_weight_moc_post_cost_nav",
+    "post_cost_nav_equation": "N_post = N_pre - c * sum_i |w_i * N_post - x_{0,i}|",
+    "solver_tolerance": 1e-10,
+    "cost_debit_rule": "once_per_dollar_etf_bought_or_sold_no_cash_double_charge",
+    "cost_booking_in_returns": "embedded_in_first_holding_day_net_return_no_zero_time_return",
+    "invariant": "Shares_Value + Cash == N_post",
+    "baseline_one_way_cost_bps": 5.0,
+    "cost_sensitivity_grid_bps": [
+      0.0,
+      2.0,
+      5.0,
+      10.0,
+      20.0
+    ],
+    "sensitivity_execution": "prior_close_fixed_share_orders_log_funding_breach"
+  },
+  "missing_data_policy": {
+    "etf_ohlcv_missing_on_xnys": "HARD_FAIL",
+    "vix_missing_on_xnys": "HARD_FAIL_NO_SILENT_FFILL",
+    "alfred_missing_release": "CARRY_FORWARD_LATEST_PIT_VINTAGE",
+    "corporate_action_mismatch_tol": 0.0001,
+    "corporate_action_exceed_tol": "HARD_FAIL"
+  },
+  "models": {
+    "primary_benchmark": {
+      "name": "QLIKE_Tuned_EWMA",
+      "lambda_grid": [
+        0.9,
+        0.94,
+        0.97,
+        0.98,
+        0.99
+      ],
+      "refit_frequency": "annual_before_first_session_of_year_Y",
+      "first_year_2018_rule": "mature_warmup_origins_ending_on_or_before_2017-12-29",
+      "min_mature_labels": 104,
+      "fallback_and_tie_break_lambda": 0.94
+    },
+    "secondary_reference": {
+      "name": "Fixed_EWMA_094",
+      "lambda": 0.94
+    },
+    "econometric_challenger": {
+      "name": "Direct_HAR_RV",
+      "non_negative": true
+    },
+    "primary_ml_challenger": {
+      "name": "Gamma_Boosted_Tree",
+      "locked_library": "sklearn.ensemble.HistGradientBoostingRegressor",
+      "loss": "gamma",
+      "no_posthoc_library_switch": true,
+      "inner_cv": "chronological_purged_with_min_5_session_embargo",
+      "label_maturity_gate": "exit_date <= freeze_date"
+    }
+  },
+  "conformal_defensive": {
+    "score_formula": "s_i = y_i / h_i strictly from actually issued forecasts",
+    "window_size": 104,
+    "same_phase_only": true,
+    "one_sided_alpha": 0.1,
+    "order_statistic_rank": 95,
+    "start_trade_k0": 106
+  },
+  "bootstrap": {
+    "method": "paired_moving_block_bootstrap_non_wrapping",
+    "replicates": 10000,
+    "seed": 42,
+    "primary_block_length": 6,
+    "sensitivity_block_lengths": [
+      4,
+      12
+    ],
+    "block_start_uniform_range": "[0, N - L]",
+    "truncate_to_periods": 447,
+    "period_payload_daily_returns": 5,
+    "save_draw_indices_to_disk": true,
+    "ci_method": "percentile"
+  },
+  "promotion_gates": {
+    "default_ship": "QLIKE_Tuned_EWMA",
+    "gate_1_forecast": "ci95_upper(QLIKE_ML - QLIKE_EWMA) < 0.0",
+    "gate_2_tracking": "ci95_upper(RMSE_ML - RMSE_EWMA) < 0.0",
+    "gate_3_sharpe_lcb": "percentile_5(Sharpe_ML - Sharpe_EWMA) >= -0.10 at 5 bps",
+    "gate_3_turnover": "((ann_traded_ML / mean_daily_NAV_ML) - (ann_traded_EWMA / mean_daily_NAV_EWMA)) <= 1.0",
+    "turnover_sanity_diagnostic": "fixed_notional_NAV_1_non_confirmatory"
+  },
+  "isolation_and_audit": {
+    "heldout_vault_dir": "vault_heldout",
+    "dev_read_vault_behavior": "HARD_ERROR",
+    "real_nvda_metrics_or_plots_before_phase_4b": "FORBIDDEN",
+    "phase1_split_artifacts": [
+      "DATA_FREEZE_REPORT.md",
+      "ISOLATION_PROOF.md"
+    ],
+    "phase4b_receipt": "RUN_RECEIPT.json",
+    "phase6_audit_packets": [
+      "AUDIT_PACKET_LEDGER",
+      "AUDIT_PACKET_METRICS"
+    ],
+    "phase6_anonymous_ids": [
+      "REF",
+      "CHAL"
+    ]
+  }
+}

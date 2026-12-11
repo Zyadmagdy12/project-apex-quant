@@ -1,0 +1,235 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "2",
+  "step": "1",
+  "author_role": "Claude Opus 5.5 (independent first-principles derivation)",
+  "status": "SIGNED_READ_ONLY_DO_NOT_EDIT_EXPECTED_VALUES",
+  "data_provenance": "SYNTHETIC_HAND_CONSTRUCTED_NOT_MARKET_DATA_NO_VAULT_ACCESS",
+  "protocol_lock_sha256": "51f322b7de07932073ddfd5c555f0fe30ed0f4fb13461b6266f74c5cbb7338ce",
+  "project_spec_sha256": "8693faecdf54231bdaec748d9c9639306689ecf910b4d68f4dca438d17590107",
+  "vector_id": "label_drifting_sleeve_vector",
+  "description": "Self-financing share-based drifting 60/40 SPY/TLT sleeve reset at t1 MOC close; 5-session variance label y_t.",
+  "conventions": {
+    "price_basis": "yfinance auto_adjust=False, actions=True: Close and Dividends already split-adjusted; Adj Close = Close * prod_{ex-dates e > t} (1 - Div_e / Close_{e-1}).",
+    "asset_total_return_relative": "R_{i,s} = Close_{i,s} / (Close_{i,s-1} - Div_{i,s}) == AdjClose_{i,s} / AdjClose_{i,s-1}",
+    "dividend_treatment": "Applied exactly once: in-kind reinvestment at (Close_{s-1} - Div_s) on ex-date s, i.e. shares *= Close_{s-1}/(Close_{s-1}-Div_s). No separate dividend cash.",
+    "sleeve_return": "r_{p,s} = V_s / V_{s-1} - 1, V_s = sum_i q_{i,s} Close_{i,s}; equivalently sum_i w_{i,s-1} (R_{i,s} - 1) with drifting weights, no rebalance.",
+    "label": "sum_{j=1..5} (r_{p,t+1+j})^2 where r_{p,s} is close-to-close simple total return ending at session s",
+    "excluded": "t0->t1 execution-gap return (owned by old holdings) and t6->t7 post-maturity return.",
+    "initial_sleeve_value_V0": 100000.0,
+    "fractional_shares": "idealized, unrounded"
+  },
+  "sessions": [
+    {
+      "label": "t0",
+      "date": "2018-01-02",
+      "role": "signal_freeze_17:00ET",
+      "SPY_close": 270.0,
+      "TLT_close": 125.0,
+      "SPY_dividends": 0.0,
+      "TLT_dividends": 0.0,
+      "SPY_stock_splits": 0.0,
+      "TLT_stock_splits": 0.0,
+      "SPY_adj_close": 268.6831647398844,
+      "TLT_adj_close": 124.74614134849716
+    },
+    {
+      "label": "t1",
+      "date": "2018-01-03",
+      "role": "moc_entry_reset_60_40",
+      "SPY_close": 272.5,
+      "TLT_close": 124.2,
+      "SPY_dividends": 0.0,
+      "TLT_dividends": 0.0,
+      "SPY_stock_splits": 0.0,
+      "TLT_stock_splits": 0.0,
+      "SPY_adj_close": 271.17097182080926,
+      "TLT_adj_close": 123.94776604386678,
+      "SPY_total_return": 0.009259259259259259,
+      "TLT_total_return": -0.0064
+    },
+    {
+      "label": "t2",
+      "date": "2018-01-04",
+      "role": "hold_1",
+      "SPY_close": 275.1,
+      "TLT_close": 123.1,
+      "SPY_dividends": 0.0,
+      "TLT_dividends": 0.0,
+      "SPY_stock_splits": 0.0,
+      "TLT_stock_splits": 0.0,
+      "SPY_adj_close": 273.7582911849711,
+      "TLT_adj_close": 122.85,
+      "SPY_total_return": 0.009541284403669725,
+      "TLT_total_return": -0.008856682769726247
+    },
+    {
+      "label": "t3",
+      "date": "2018-01-05",
+      "role": "hold_2",
+      "SPY_close": 273.4,
+      "TLT_close": 123.65,
+      "SPY_dividends": 0.0,
+      "TLT_dividends": 0.25,
+      "SPY_stock_splits": 0.0,
+      "TLT_stock_splits": 0.0,
+      "SPY_adj_close": 272.0665823699422,
+      "TLT_adj_close": 123.65,
+      "SPY_total_return": -0.0061795710650672485,
+      "TLT_total_return": 0.006512006512006512
+    },
+    {
+      "label": "t4",
+      "date": "2018-01-08",
+      "role": "hold_3",
+      "SPY_close": 276.8,
+      "TLT_close": 122.4,
+      "SPY_dividends": 0.0,
+      "TLT_dividends": 0.0,
+      "SPY_stock_splits": 0.0,
+      "TLT_stock_splits": 0.0,
+      "SPY_adj_close": 275.45,
+      "TLT_adj_close": 122.4,
+      "SPY_total_return": 0.012435991221653255,
+      "TLT_total_return": -0.010109179134654266
+    },
+    {
+      "label": "t5",
+      "date": "2018-01-09",
+      "role": "hold_4",
+      "SPY_close": 274.2,
+      "TLT_close": 122.95,
+      "SPY_dividends": 1.35,
+      "TLT_dividends": 0.0,
+      "SPY_stock_splits": 0.0,
+      "TLT_stock_splits": 0.0,
+      "SPY_adj_close": 274.2,
+      "TLT_adj_close": 122.95,
+      "SPY_total_return": -0.004538028680341259,
+      "TLT_total_return": 0.004493464052287581
+    },
+    {
+      "label": "t6",
+      "date": "2018-01-10",
+      "role": "hold_5_maturity",
+      "SPY_close": 277.9,
+      "TLT_close": 121.8,
+      "SPY_dividends": 0.0,
+      "TLT_dividends": 0.0,
+      "SPY_stock_splits": 0.0,
+      "TLT_stock_splits": 0.0,
+      "SPY_adj_close": 277.9,
+      "TLT_adj_close": 121.8,
+      "SPY_total_return": 0.01349380014587892,
+      "TLT_total_return": -0.009353395689304595
+    },
+    {
+      "label": "t7",
+      "date": "2018-01-11",
+      "role": "post_maturity_guard",
+      "SPY_close": 279.0,
+      "TLT_close": 122.1,
+      "SPY_dividends": 0.0,
+      "TLT_dividends": 0.0,
+      "SPY_stock_splits": 0.0,
+      "TLT_stock_splits": 0.0,
+      "SPY_adj_close": 279.0,
+      "TLT_adj_close": 122.1,
+      "SPY_total_return": 0.00395825836631882,
+      "TLT_total_return": 0.0024630541871921183
+    }
+  ],
+  "expected": {
+    "initial_shares_t1": {
+      "SPY": 220.1834862385321,
+      "TLT": 322.061191626409
+    },
+    "initial_dollars_t1": {
+      "SPY": 60000.0,
+      "TLT": 40000.0
+    },
+    "shares_end_of_session_after_dividend_reinvestment": {
+      "t2": {
+        "SPY": 220.1834862385321,
+        "TLT": 322.061191626409
+      },
+      "t3": {
+        "SPY": 220.1834862385321,
+        "TLT": 322.7165868067639
+      },
+      "t4": {
+        "SPY": 220.1834862385321,
+        "TLT": 322.7165868067639
+      },
+      "t5": {
+        "SPY": 221.26262113205914,
+        "TLT": 322.7165868067639
+      },
+      "t6": {
+        "SPY": 221.26262113205914,
+        "TLT": 322.7165868067639
+      }
+    },
+    "beginning_of_session_weights": {
+      "t2": {
+        "SPY": 0.6,
+        "TLT": 0.4
+      },
+      "t3": {
+        "SPY": 0.604405898022404,
+        "TLT": 0.3955941019775961
+      },
+      "t4": {
+        "SPY": 0.6013678286408317,
+        "TLT": 0.39863217135916823
+      },
+      "t5": {
+        "SPY": 0.6067538845398209,
+        "TLT": 0.39324611546017907
+      },
+      "t6": {
+        "SPY": 0.6045968099855377,
+        "TLT": 0.39540319001446234
+      }
+    },
+    "sleeve_value": {
+      "t1": 100000.0,
+      "t2": 100218.20975343113,
+      "t3": 100102.07109627104,
+      "t4": 100447.29921597359,
+      "t5": 100348.21506230225,
+      "t6": 100795.76268566308
+    },
+    "sleeve_returns": {
+      "r_p_t2": 0.0021820975343113357,
+      "r_p_t3": -0.0011588578307857593,
+      "r_p_t4": 0.003448761008856035,
+      "r_p_t5": -0.0009864292464281303,
+      "r_p_t6": 0.00445994602976222
+    },
+    "sleeve_return_end_dates": [
+      "2018-01-04",
+      "2018-01-05",
+      "2018-01-08",
+      "2018-01-09",
+      "2018-01-10"
+    ],
+    "y_t": 3.8862614864027336e-05,
+    "y_t_exact_rational": "40299162475725142614166410686672953775156143223256561939795566011059986807994023593546655393385401/1036964769785152198000347494113410842289056451561209846325267643158153164535206381962607104903056000000",
+    "excluded_gap_return_t0_t1_informational": 0.0029366965571603833
+  },
+  "mutation_guards_must_not_match": {
+    "y_price_only_ignoring_dividends": 5.587010144188238e-05,
+    "y_dividend_double_counted_adj_relative_plus_cash": 4.0637917426962616e-05,
+    "y_window_shifted_back_includes_t0_t1_gap": 2.901911778653237e-05,
+    "y_window_shifted_forward_includes_t6_t7": 4.3680857823639205e-05,
+    "y_daily_rebalanced_to_60_40": 3.7481992152916155e-05
+  },
+  "tolerances": {
+    "returns_abs": 1e-15,
+    "y_rel": 1e-12,
+    "shares_rel": 1e-14,
+    "note": "Independent float64 path agrees with exact rational: returns to abs 1e-15, y_t to rel 1e-13. Every guard differs from y_t by > 1 bp."
+  },
+  "vector_sha256": "7815bba05af606801a0ebab68e90615de418ee0677bb6e74742a3ad72c101bca"
+}

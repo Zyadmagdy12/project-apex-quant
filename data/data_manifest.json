@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "project": "Project Apex: Quant Edition",
+  "protocol_lock_sha256": "51f322b7de07932073ddfd5c555f0fe30ed0f4fb13461b6266f74c5cbb7338ce",
+  "requirements_lock_sha256": "e65982d73a4a6394e196c9a9fceb842baf36067be3685c3aa7141263d8493e44",
+  "adjustment_settings": "yfinance(auto_adjust=False, actions=True); Close/Open/High/Low/Dividends vendor split-adjusted; Adj Close backward split + multiplicative dividend factor (1 - Div_t / Close_{t-1}); ALFRED DTB3/T10Y2Y genuine historical vintages (vendor_vintage, output_type=1, lag=NYSE(t-2))",
+  "price_provenance": "reconstructed_adj_close",
+  "retrieved_at_utc": "2026-12-07T12:37:14Z",
+  "files": [
+    {
+      "path": "vault_heldout/raw/NVDA.parquet",
+      "sha256": "800fc33252c2a881e6dc0a6703adb3fda64f95494c1311d52620173f4d501c97",
+      "bytes": 162588,
+      "partition": "vault_heldout",
+      "ticker": "NVDA",
+      "row_count": 3080,
+      "date_start": "2014-09-02",
+      "date_end": "2026-11-30",
+      "exception_code": "NONE"
+    },
+    {
+      "path": "vault_heldout/raw/SPY.parquet",
+      "sha256": "ac8ad0368de63c5c849129ec4ce8b46adb55a1c3834c7e254ac81b4077818527",
+      "bytes": 160696,
+      "partition": "vault_heldout",
+      "ticker": "SPY",
+      "row_count": 3080,
+      "date_start": "2014-09-02",
+      "date_end": "2026-11-30",
+      "exception_code": "NONE"
+    },
+    {
+      "path": "vault_heldout/raw/TLT.parquet",
+      "sha256": "521b46010694ba66f245d0fe1a6454d109c3fe1e0e9b1c6c8732d8e2f77be7ec",
+      "bytes": 148320,
+      "partition": "vault_heldout",
+      "ticker": "TLT",
+      "row_count": 3080,
+      "date_start": "2014-09-02",
+      "date_end": "2026-11-30",
+      "exception_code": "NONE"
+    },
+    {
+      "path": "vault_heldout/raw/VIX.parquet",
+      "sha256": "386000a46f55be644c02754fdb15170d912fe184201d7e84a0a1334184fac834",
+      "bytes": 95289,
+      "partition": "vault_heldout",
+      "ticker": "^VIX",
+      "row_count": 3080,
+      "date_start": "2014-09-02",
+      "date_end": "2026-11-30",
+      "exception_code": "NON_XNYS_HOLIDAY_ROWS_EXCLUDED_3"
+    },
+    {
+      "path": "vault_heldout/vintages/DTB3_vintages.parquet",
+      "sha256": "a89f2e467e9788cb80654dd30d48e2810dc3eae1bc47d25e240558f13aa7d2d3",
+      "bytes": 44073,
+      "partition": "vault_heldout",
+      "ticker": "DTB3",
+      "row_count": 3217,
+      "date_start": "2014-08-01",
+      "date_end": "2026-11-27",
+      "exception_code": "NONE"
+    },
+    {
+      "path": "vault_heldout/vintages/T10Y2Y_vintages.parquet",
+      "sha256": "e036f91b0845a89b7cd1e53b6e442eaeb09331d369500d1d9fd5d43595468da8",
+      "bytes": 43762,
+      "partition": "vault_heldout",
+      "ticker": "T10Y2Y",
+      "row_count": 3221,
+      "date_start": "2014-08-01",
+      "date_end": "2026-11-30",
+      "exception_code": "NONE"
+    },
+    {
+      "path": "data/warmup/DTB3_warmup.parquet",
+      "sha256": "19c46099799460a6820c8b16ee5bc61cd9975f11deb41954ba1d603b58cc4840",
+      "bytes": 24082,
+      "partition": "warmup",
+      "ticker": "DTB3",
+      "row_count": 840,
+      "date_start": "2014-09-02",
+      "date_end": "2017-12-29",
+      "exception_code": "NONE"
+    },
+    {
+      "path": "data/warmup/SPY_warmup.parquet",
+      "sha256": "469703c1ce2ac66a8ea52be5f81bb44e68e113d3f161ab2a24cd9f2757fd7afd",
+      "bytes": 46435,
+      "partition": "warmup",
+      "ticker": "SPY",
+      "row_count": 840,
+      "date_start": "2014-09-02",
+      "date_end": "2017-12-29",
+      "exception_code": "NONE"
+    },
+    {
+      "path": "data/warmup/T10Y2Y_warmup.parquet",
+      "sha256": "985660af96975672fb6ce46cef606175f59ee9a38b19115fa621a5df77f2add4",
+      "bytes": 24350,
+      "partition": "warmup",
+      "ticker": "T10Y2Y",
+      "row_count": 840,
+      "date_start": "2014-09-02",
+      "date_end": "2017-12-29",
+      "exception_code": "NONE"
+    },
+    {
+      "path": "data/warmup/TLT_warmup.parquet",
+      "sha256": "9384653e242b2eb7ada61a9ce598c7f4106270eec92723a3cf92ef479899e84f",
+      "bytes": 44628,
+      "partition": "warmup",
+      "ticker": "TLT",
+      "row_count": 840,
+      "date_start": "2014-09-02",
+      "date_end": "2017-12-29",
+      "exception_code": "NONE"
+    },
+    {
+      "path": "data/warmup/VIX_warmup.parquet",
+      "sha256": "e9fda237e837130849a46f4eab00931cacd489ac5d483fb6fd09038213e804f5",
+      "bytes": 34898,
+      "partition": "warmup",
+      "ticker": "^VIX",
+      "row_count": 840,
+      "date_start": "2014-09-02",
+      "date_end": "2017-12-29",
+      "exception_code": "NONE"
+    }
+  ]
+}

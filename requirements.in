@@ -1,0 +1,10 @@
+# Direct dependencies (intent). Exact pins live in requirements.txt.
+numpy
+pandas
+pandas_market_calendars
+pyarrow
+scikit-learn
+matplotlib
+requests
+yfinance
+pytest
